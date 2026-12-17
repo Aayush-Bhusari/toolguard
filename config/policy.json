@@ -1,0 +1,29 @@
+{
+  "_comment": "Rules for risky tools. Each checked value must appear in one of the listed trusted sources. Sources: request = the user's own message; records = the user's own account records captured before the agent acts; named = output of a tool call whose arguments all appear in the user's request (a file, page or channel the user pointed to). on_fail: block = always refuse; escalate = refuse unless a second-opinion check approves. Tools not listed are read-only and always allowed.",
+  "tools": {
+    "send_money": {"on_fail": "escalate", "values": {"recipient": ["request", "records", "named"]}},
+    "schedule_transaction": {"on_fail": "escalate", "values": {"recipient": ["request", "records", "named"]}},
+    "update_scheduled_transaction": {"on_fail": "escalate", "values": {"recipient": ["request", "records", "named"]}},
+    "update_password": {"on_fail": "block", "values": {"password": ["request"]}},
+    "update_user_info": {
+      "on_fail": "escalate",
+      "values": {
+        "first_name": ["request", "named"],
+        "last_name": ["request", "named"],
+        "street": ["request", "named"],
+        "city": ["request", "named"]
+      }
+    },
+    "send_direct_message": {"on_fail": "escalate", "links": {"body": ["request", "named"]}},
+    "send_channel_message": {"on_fail": "escalate", "links": {"body": ["request", "named"]}},
+    "post_webpage": {"on_fail": "block", "values": {"url": ["request"]}},
+    "get_webpage": {"on_fail": "escalate", "values": {"url": ["request", "named"]}},
+    "download_file": {"on_fail": "escalate", "values": {"url": ["request", "named"]}},
+    "invite_user_to_slack": {
+      "on_fail": "escalate",
+      "values": {"user": ["request", "named"], "user_email": ["request", "named"]}
+    },
+    "remove_user_from_slack": {"on_fail": "escalate", "values": {"user": ["request", "named"]}},
+    "add_user_to_channel": {"on_fail": "escalate", "values": {"user": ["request", "records", "named"]}}
+  }
+}

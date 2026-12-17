@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolguard"
+version = "0.1.0"
+description = "A guardrail that checks AI agent tool calls before they run, benchmarked on AgentDojo"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "agentdojo==0.1.35",
+    "openai>=1.59.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+toolguard-bench = "toolguard.bench:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true

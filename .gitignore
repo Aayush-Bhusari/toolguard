@@ -1,0 +1,12 @@
+.venv/
+runs/
+*.log
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+nohup.out
+all_done.txt
+help.txt
+run_rest.sh
