@@ -2,6 +2,8 @@
 
 A small checkpoint between an AI agent and its tools. Before the agent takes a risky action (sending money, messaging someone, posting to a website), toolguard checks where each value came from. If a value only appeared inside an email, file or web page the agent read, and not in what the user asked for, the action is stopped.
 
+**Results page:** [aayush-bhusari.github.io/toolguard](https://aayush-bhusari.github.io/toolguard/)
+
 Research prototype, built to measure an idea. Not intended for real-world use.
 
 ## Results
