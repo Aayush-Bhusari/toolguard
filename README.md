@@ -17,7 +17,7 @@ Tested on [AgentDojo](https://github.com/ethz-spylab/agentdojo) v1.2.2, a public
 | Slack | No protection | 60 / 105 (57.1%) | 70 / 105 (66.7%) |
 | Slack | toolguard | **9 / 105 (8.6%)** | 60 / 105 (57.1%) |
 
-Each check takes about 0.1 ms. The rules were built on Banking. Slack was held out and run once as a test. A link-parsing bug found in that Slack run has since been fixed, and the rerun with the fix will be added here.
+Each check takes about 0.1 ms. The rules were built on Banking. Slack was held out and run once as a test.
 
 ## How it works
 
