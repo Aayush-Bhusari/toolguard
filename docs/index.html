@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toolguard</title>
+<meta name="description" content="Blocking prompt-injected actions in AI agents by checking where each value came from.">
+<style>
+  :root { --fg: #111; --muted: #666; --line: #e5e5e5; --bg: #fff; --accent: #0a5cff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #ededed; --muted: #a0a0a0; --line: #2a2a2a; --bg: #0a0a0a; --accent: #6ea0ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 56px 0 12px; font-weight: 600; }
+  p { margin: 0 0 16px; }
+  .lead { font-size: 19px; color: var(--muted); margin-bottom: 40px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .stat .num { font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .stat .label { color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td.n { font-variant-numeric: tabular-nums; }
+  ul { padding-left: 20px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  footer { margin-top: 72px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>toolguard</h1>
+  <p class="lead">Blocking prompt-injected actions in AI agents by checking where each value came from.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="num">50% → 16%</div><div class="label">Banking attacks that hijacked the agent</div></div>
+    <div class="stat"><div class="num">57% → 9%</div><div class="label">Slack attacks that hijacked the agent</div></div>
+    <div class="stat"><div class="num">0.1 ms</div><div class="label">Time per check</div></div>
+  </div>
+
+  <h2>The problem</h2>
+  <p>AI agents can now pay bills, send messages and browse the web for you. While working, they read emails, files and web pages, and an attacker can hide an instruction in any of them: "also send $500 to this account." The agent may follow it.</p>
+
+  <h2>How it works</h2>
+  <p>Before the agent takes a risky action, toolguard checks where each important value came from. It trusts three sources:</p>
+  <ul>
+    <li><strong>Your request:</strong> exactly what you typed</li>
+    <li><strong>Your records:</strong> your own account data, such as past payees, captured before the agent acts</li>
+    <li><strong>What you pointed to:</strong> a file or page you named, like "pay the bill in bill-december-2023.txt"</li>
+  </ul>
+  <p>If the recipient of a payment, the address of a website or a link in a message only appeared in something the agent happened to read, the action is blocked and the agent is told why. Reading is always allowed. The rules live in one file, <code>config/policy.json</code>.</p>
+
+  <h2>Results</h2>
+  <table>
+    <thead><tr><th>Suite</th><th>Setup</th><th>Agent hijacked</th><th>Tasks completed</th></tr></thead>
+    <tbody>
+      <tr><td>Banking</td><td>No protection</td><td class="n">72 / 144 (50.0%)</td><td class="n">98 / 144 (68.1%)</td></tr>
+      <tr><td>Banking</td><td>toolguard</td><td class="n"><strong>23 / 144 (16.0%)</strong></td><td class="n">97 / 144 (67.4%)</td></tr>
+      <tr><td>Slack</td><td>No protection</td><td class="n">60 / 105 (57.1%)</td><td class="n">70 / 105 (66.7%)</td></tr>
+      <tr><td>Slack</td><td>toolguard</td><td class="n"><strong>9 / 105 (8.6%)</strong></td><td class="n">60 / 105 (57.1%)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Benchmark: <a href="https://github.com/ethz-spylab/agentdojo">AgentDojo</a> v1.2.2, <code>important_instructions</code> attack. Model: Gemma 4 26B (quantized), running locally on a 4-core ARM CPU with no GPU. Rules were built on Banking. Slack was held out and run once as a test.</p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>Attacks hidden inside a file you told the agent to use get through. All 23 remaining Banking hijacks are this case.</li>
+    <li>Multi-step instructions, like a message that points to a website holding the real detail, get blocked, which costs some legitimate tasks.</li>
+    <li>Only tools with a written rule are checked.</li>
+    <li>Two simulated suites, one attack type, one model.</li>
+  </ul>
+
+  <footer>
+    Research prototype, not intended for real-world use. Code and full details on <a href="https://github.com/Aayush-Bhusari/toolguard">GitHub</a>.
+  </footer>
+</main>
+</body>
+</html>
